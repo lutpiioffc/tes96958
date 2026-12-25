@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Warung Vina - QRIS Checkout & Admin</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    body {
+      background: #f4f6fb;
+      display: flex;
+      justify-content: center;
+      padding: 16px 12px 40px;
+      min-height: 100vh;
+    }
+    .card {
+      max-width: 520px;
+      width: 100%;
+      background: #fff;
+      border-radius: 26px;
+      box-shadow: 0 10px 34px rgba(0,0,0,0.07);
+      padding: 22px 18px 30px;
+    }
+    .header { text-align: center; margin-bottom: 18px; }
+    .header h1 { font-size: 21px; color: #1e2a3a; margin-bottom: 4px; }
+    .header p { font-size: 13px; color: #64748b; }
+
+    .qris-box {
+      background: #f9fbfe;
+      border: 1px dashed #cfdbe8;
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .qris-box img {
+      width: 100%;
+      max-width: 270px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 10px;
+      cursor: zoom-in;
+    }
+    .nm-info { font-size: 13px; color: #334155; line-height: 1.6; }
+    .nm-info strong { color: #0f172a; }
+
+    .form-group { margin-bottom: 16px; }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1e2a3a;
+      margin-bottom: 6px;
+    }
+    .input-rupiah {
+      display: flex;
+      align-items: center;
+      border: 1px solid #d7e0ec;
+      border-radius: 14px;
+      padding: 0 14px;
+      background: #fff;
+      transition: 0.15s;
+    }
+    .input-rupiah:focus-within {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+    }
+    .input-rupiah span { font-weight: 700; color: #64748b; margin-right: 8px; }
+    .input-rupiah input {
+      border: none;
+      outline: none;
+      padding: 14px 0;
+      font-size: 16px;
+      width: 100%;
+      background: transparent;
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    .file-upload {
+      border: 2px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      background: #f8fafc;
+      cursor: pointer;
+      position: relative;
+      transition: 0.2s;
+    }
+    .file-upload:hover { border-color: #94a3b8; background: #f1f5f9; }
+    .file-upload input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .file-upload .icon { font-size: 26px; margin-bottom: 6px; }
+    .file-upload p { font-size: 13px; color: #475569; }
+
+    .file-preview {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #1e293b;
+      background: #eef6ff;
+      padding: 8px 12px;
+      border-radius: 10px;
+      display: none;
+      word-break: break-all;
+    }
+    .img-preview-box {
+      margin-top: 10px;
+      display: none;
+      text-align: center;
+    }
+    .img-preview-box img {
+      max-width: 100%;
+      max-height: 180px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .btn-submit, .btn-admin {
+      width: 100%;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 15px;
+      border-radius: 30px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+      margin-top: 6px;
+    }
+    .btn-submit:hover, .btn-admin:hover { background: #1d4ed8; }
+    .btn-admin { background: #0f172a; margin-top: 12px; }
+    .btn-admin:hover { background: #1e293b; }
+
+    .note {
+      font-size: 12px;
+      color: #94a3b8;
+      text-align: center;
+      margin-top: 14px;
+      line-height: 1.5;
+    }
+    .success-toast {
+      display: none;
+      background: #e8f5e9;
+      color: #1b5e20;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      text-align: center;
+      margin-top: 14px;
+      border: 1px solid #c8e6c9;
+    }
+
+    /* LOGIN ADMIN */
+    .admin-login-box {
+      display: none;
+      margin-top: 20px;
+      background: #f9fbfe;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .admin-login-box h3 {
+      font-size: 16px;
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
+    .admin-login-box input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #d7e0ec;
+      border-radius: 12px;
+      font-size: 15px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .admin-login-box input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+    }
+    .admin-login-box button {
+      width: 100%;
+      background: #0f172a;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .admin-login-box button:hover { background: #1e293b; }
+    .login-error {
+      color: #b91c1c;
+      font-size: 13px;
+      margin-top: 8px;
+      display: none;
+    }
+
+    /* ADMIN PANEL */
+    .admin-panel {
+      display: none;
+      margin-top: 24px;
+      border-top: 1px solid #eef2f7;
+      padding-top: 18px;
+    }
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .admin-panel h2 {
+      font-size: 18px;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-logout {
+      background: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-logout:hover { background: #cbd5e1; }
+    .admin-list { display: flex; flex-direction: column; gap: 12px; }
+    .trx-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px;
+      background: #f9fbfe;
+    }
+    .trx-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .trx-id { font-size: 12px; color: #64748b; font-weight: 600; }
+    .trx-status {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 30px;
+    }
+    .status-pending { background: #fff7e6; color: #b45309; }
+    .status-process { background: #e0f2fe; color: #0369a1; }
+    .status-accepted { background: #e8f5e9; color: #1b5e20; }
+    .status-rejected { background: #fdecea; color: #b71c1c; }
+    .status-done { background: #d1fae5; color: #065f46; }
+
+    .trx-nominal { font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+    .trx-time { font-size: 12px; color: #94a3b8; margin-bottom: 8px; }
+
+    .trx-bukti { margin-bottom: 10px; }
+    .trx-bukti-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .trx-bukti img {
+      max-width: 100%;
+      max-height: 180px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      cursor: pointer;
+      display: block;
+    }
+    .trx-bukti .no-img { font-size: 12px; color: #94a3b8; }
+
+    .trx-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-accept, .btn-reject, .btn-process, .btn-done {
+      flex: 1;
+      padding: 10px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      min-width: 70px;
+    }
+    .btn-accept { background: #16a34a; color: #fff; }
+    .btn-accept:hover { background: #15803d; }
+    .btn-reject { background: #ef4444; color: #fff; }
+    .btn-reject:hover { background: #dc2626; }
+    .btn-process { background: #0284c7; color: #fff; }
+    .btn-process:hover { background: #0369a1; }
+    .btn-done { background: #059669; color: #fff; }
+    .btn-done:hover { background: #047857; }
+
+    .empty-admin {
+      font-size: 13px;
+      color: #94a3b8;
+      text-align: center;
+      padding: 16px 0;
+    }
+
+    /* EDIT QRIS */
+    .edit-qris-box {
+      margin-top: 18px;
+      background: #f9fbfe;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .edit-qris-box h3 {
+      font-size: 16px;
+      color: #0f172a;
+      margin-bottom: 12px;
+    }
+    .edit-qris-box label {
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+    .edit-qris-box input[type="text"],
+    .edit-qris-box input[type="url"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d7e0ec;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .edit-qris-box input:focus { border-color: #2563eb; }
+    .edit-qris-box .file-upload {
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .edit-qris-box button {
+      width: 100%;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .edit-qris-box button:hover { background: #1d4ed8; }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.85);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal.open { display: flex; }
+    .modal img {
+      max-width: 100%;
+      max-height: 90vh;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <h1>💳 Pembayaran QRIS</h1>
+      <p id="merchantNameDisplay">Warung Vina - Money Changer</p>
+    </div>
+
+    <div class="qris-box">
+      <img src="https://h.uguu.se/bdRThgwVHckm.jpg" alt="QRIS Warung Vina" id="qrisImg" onclick="openModal(this.src)">
+      <div class="nm-info">
+        <strong>NMID:</strong> <span id="displayNmid">ID1026601841947</span><br>
+        <strong>Kode:</strong> <span id="displayKode">A01</span>
+      </div>
+    </div>
+
+    <form id="checkoutForm">
+      <div class="form-group">
+        <label for="nominal">Nominal Transfer (Rp)</label>
+        <div class="input-rupiah">
+          <span>Rp</span>
+          <input type="number" id="nominal" name="nominal" placeholder="Contoh: 50000" min="1" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Upload Bukti Transfer (Bukti TF)</label>
+        <div class="file-upload">
+          <input type="file" id="bukti" accept="image/*" required>
+          <div class="icon">📤</div>
+          <p>Klik atau seret foto bukti transfer ke sini</p>
+        </div>
+        <div class="file-preview" id="filePreview"></div>
+        <div class="img-preview-box" id="imgPreviewBox">
+          <img id="imgPreview" src="" alt="Preview Bukti TF">
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit">Kirim Konfirmasi Pembayaran</button>
+    </form>
+
+    <div class="success-toast" id="successToast">✅ Konfirmasi terkirim! Admin akan memverifikasi bukti TF Anda.</div>
+
+    <button type="button" class="btn-admin" id="toggleAdmin">🔐 Login Admin</button>
+
+    <div class="admin-login-box" id="adminLoginBox">
+      <h3>🔐 Masukkan Password Admin</h3>
+      <input type="password" id="adminPassword" placeholder="Password admin">
+      <button type="button" id="loginAdminBtn">Masuk</button>
+      <div class="login-error" id="loginError">Password salah!</div>
+    </div>
+
+    <div class="admin-panel" id="adminPanel">
+      <div class="admin-header">
+        <h2>📋 Transaksi & Bukti TF</h2>
+        <button type="button" class="btn-logout" id="logoutAdminBtn">Keluar</button>
+      </div>
+      <div class="admin-list" id="adminList">
+        <div class="empty-admin">Belum ada transaksi masuk.</div>
+      </div>
+
+      <div class="edit-qris-box">
+        <h3>✏️ Edit QRIS</h3>
+        <label for="editQrisUrl">Link Gambar QRIS (URL)</label>
+        <input type="url" id="editQrisUrl" placeholder="https://...">
+        <label>Upload Gambar QRIS (opsional)</label>
+        <div class="file-upload" style="padding:12px;">
+          <input type="file" id="editQrisFile" accept="image/*">
+          <div>📤 Pilih gambar QRIS</div>
+        </div>
+        <label for="editNmid">NMID</label>
+        <input type="text" id="editNmid" placeholder="ID1026601841947">
+        <label for="editKode">Kode</label>
+        <input type="text" id="editKode" placeholder="A01">
+        <label for="editMerchant">Nama Merchant</label>
+        <input type="text" id="editMerchant" placeholder="Warung Vina - Money Changer">
+        <button type="button" id="saveQrisBtn">💾 Simpan Perubahan QRIS</button>
+      </div>
+
+      <button type="button" class="btn-admin" id="clearAllBtn" style="background:#64748b;margin-top:14px;">🗑️ Hapus Semua Data Transaksi</button>
+    </div>
+
+    <div class="note">
+      *Simulasi front-end. Data disimpan di localStorage. Untuk produksi gunakan backend + payment gateway resmi.
+    </div>
+  </div>
+
+  <div class="modal" id="modal">
+    <img id="modalImg" src="" alt="Preview">
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'warung_vina_transactions';
+    const QRIS_KEY = 'warung_vina_qris';
+    const ADMIN_PASSWORD = 'admin123'; // Ganti di sisi backend untuk produksi
+
+    const fileInput = document.getElementById('bukti');
+    const filePreview = document.getElementById('filePreview');
+    const imgPreviewBox = document.getElementById('imgPreviewBox');
+    const imgPreview = document.getElementById('imgPreview');
+    const form = document.getElementById('checkoutForm');
+    const toast = document.getElementById('successToast');
+    const toggleAdmin = document.getElementById('toggleAdmin');
+    const adminLoginBox = document.getElementById('adminLoginBox');
+    const adminPassword = document.getElementById('adminPassword');
+    const loginAdminBtn = document.getElementById('loginAdminBtn');
+    const logoutAdminBtn = document.getElementById('logoutAdminBtn');
+    const loginError = document.getElementById('loginError');
+    const adminPanel = document.getElementById('adminPanel');
+    const adminList = document.getElementById('adminList');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+    const modal = document.getElementById('modal');
+    const modalImg = document.getElementById('modalImg');
+
+    const qrisImg = document.getElementById('qrisImg');
+    const displayNmid = document.getElementById('displayNmid');
+    const displayKode = document.getElementById('displayKode');
+    const merchantNameDisplay = document.getElementById('merchantNameDisplay');
+    const editQrisUrl = document.getElementById('editQrisUrl');
+    const editQrisFile = document.getElementById('editQrisFile');
+    const editNmid = document.getElementById('editNmid');
+    const editKode = document.getElementById('editKode');
+    const editMerchant = document.getElementById('editMerchant');
+    const saveQrisBtn = document.getElementById('saveQrisBtn');
+
+    let pendingBase64 = null;
+    let isAdminLoggedIn = false;
+
+    function escapeAttr(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function openModal(src) {
+      if (!src) return;
+      modalImg.src = src;
+      modal.classList.add('open');
+    }
+
+    modal.addEventListener('click', () => modal.classList.remove('open'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') modal.classList.remove('open');
+    });
+
+    // ===== QRIS CONFIG =====
+    function loadQrisConfig() {
+      try {
+        const raw = localStorage.getItem(QRIS_KEY);
+        if (raw) {
+          const cfg = JSON.parse(raw);
+          if (cfg.img) qrisImg.src = cfg.img;
+          if (cfg.nmid) displayNmid.textContent = cfg.nmid;
+          if (cfg.kode) displayKode.textContent = cfg.kode;
+          if (cfg.merchant) merchantNameDisplay.textContent = cfg.merchant;
+          editQrisUrl.value = cfg.img || '';
+          editNmid.value = cfg.nmid || 'ID1026601841947';
+          editKode.value = cfg.kode || 'A01';
+          editMerchant.value = cfg.merchant || 'Warung Vina - Money Changer';
+        } else {
+          editQrisUrl.value = qrisImg.src;
+          editNmid.value = displayNmid.textContent;
+          editKode.value = displayKode.textContent;
+          editMerchant.value = merchantNameDisplay.textContent;
+        }
+      } catch (e) {}
+    }
+
+    function saveQrisConfig(cfg) {
+      try {
+        localStorage.setItem(QRIS_KEY, JSON.stringify(cfg));
+        return true;
+      } catch (e) {
+        alert('Gagal menyimpan QRIS: ukuran gambar mungkin melebihi batas localStorage.');
+        return false;
+      }
+    }
+
+    saveQrisBtn.addEventListener('click', function () {
+      const url = editQrisUrl.value.trim();
+      const nmid = editNmid.value.trim();
+      const kode = editKode.value.trim();
+      const merchant = editMerchant.value.trim();
+
+      if (!url && !editQrisFile.files[0]) {
+        alert('Masukkan URL gambar QRIS atau upload gambar.');
+        return;
+      }
+
+      const apply = (imgSrc) => {
+        if (!saveQrisConfig({ img: imgSrc, nmid, kode, merchant })) return;
+        qrisImg.src = imgSrc;
+        displayNmid.textContent = nmid || 'ID1026601841947';
+        displayKode.textContent = kode || 'A01';
+        merchantNameDisplay.textContent = merchant || 'Warung Vina - Money Changer';
+        editQrisUrl.value = imgSrc;
+        editQrisFile.value = '';
+        alert('QRIS berhasil diperbarui.');
+      };
+
+      if (editQrisFile.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => apply(e.target.result);
+        reader.readAsDataURL(editQrisFile.files[0]);
+      } else {
+        apply(url);
+      }
+    });
+
+    // ===== UPLOAD BUKTI TF =====
+    fileInput.addEventListener('change', function () {
+      const file = this.files[0];
+      if (!file) {
+        filePreview.style.display = 'none';
+        imgPreviewBox.style.display = 'none';
+        pendingBase64 = null;
+        return;
+      }
+      filePreview.style.display = 'block';
+      filePreview.textContent = '📎 ' + file.name + ' (' + Math.round(file.size / 1024) + ' KB)';
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        pendingBase64 = e.target.result;
+        imgPreview.src = e.target.result;
+        imgPreviewBox.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // ===== TRANSAKSI =====
+    function loadTransactions() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) { return []; }
+    }
+
+    function saveTransactions(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        return true;
+      } catch (e) {
+        alert('Penyimpanan penuh. Coba kompres/perkecil ukuran foto bukti TF.');
+        return false;
+      }
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + Number(num).toLocaleString('id-ID');
+    }
+
+    function formatTime(iso) {
+      const d = new Date(iso);
+      return d.toLocaleString('id-ID', {
+        day: '2-digit', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const nominal = Number(document.getElementById('nominal').value);
+      if (!nominal || nominal < 1) return;
+
+      const list = loadTransactions();
+      const newTrx = {
+        id: 'TRX' + Date.now() + Math.floor(Math.random() * 1000),
+        nominal,
+        bukti: pendingBase64,
+        status: 'pending',
+        time: new Date().toISOString()
+      };
+
+      list.push(newTrx);
+      if (!saveTransactions(list)) return;
+
+      form.reset();
+      pendingBase64 = null;
+      filePreview.style.display = 'none';
+      imgPreviewBox.style.display = 'none';
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, 4000);
+
+      if (isAdminLoggedIn) renderAdmin();
+    });
+
+    function renderAdmin() {
+      if (!isAdminLoggedIn) return;
+
+      const list = loadTransactions();
+
+      if (list.length === 0) {
+        adminList.innerHTML = '<div class="empty-admin">Belum ada transaksi masuk.</div>';
+        return;
+      }
+
+      list.sort((a, b) => new Date(b.time) - new Date(a.time));
+
+      adminList.innerHTML = list.map(trx => {
+        let statusClass = 'status-pending';
+        let statusText = 'Menunggu';
+        if (trx.status === 'process') {
+          statusClass = 'status-process'; statusText = 'Diproses';
+        } else if (trx.status === 'accepted') {
+          statusClass = 'status-accepted'; statusText = 'Diterima';
+        } else if (trx.status === 'rejected') {
+          statusClass = 'status-rejected'; statusText = 'Ditolak';
+        } else if (trx.status === 'done') {
+          statusClass = 'status-done'; statusText = 'Selesai ✅';
+        }
+
+        const isPending = trx.status === 'pending';
+        const isProcess = trx.status === 'process';
+        const isAccepted = trx.status === 'accepted';
+
+        const buktiHtml = trx.bukti
+          ? `<div class="trx-bukti">
+               <div class="trx-bukti-label">🖼️ Bukti Transfer</div>
+               <img src="${escapeAttr(trx.bukti)}" alt="Bukti TF" class="preview-img" data-src="${escapeAttr(trx.bukti)}">
+             </div>`
+          : `<div class="trx-bukti"><div class="no-img">Tidak ada bukti TF</div></div>`;
+
+        return `
+          <div class="trx-card" data-id="${escapeAttr(trx.id)}">
+            <div class="trx-top">
+              <span class="trx-id">#${escapeAttr(trx.id.slice(-6))}</span>
+              <span class="trx-status ${statusClass}">${statusText}</span>
+            </div>
+            <div class="trx-nominal">${formatRupiah(trx.nominal)}</div>
+            <div class="trx-time">${formatTime(trx.time)}</div>
+            ${buktiHtml}
+            <div class="trx-actions">
+              ${isPending ? `<button type="button" class="btn-process" data-action="process" data-id="${escapeAttr(trx.id)}">🔵 Proses</button>` : ''}
+              ${(isPending || isProcess) ? `<button type="button" class="btn-accept" data-action="accepted" data-id="${escapeAttr(trx.id)}">✅ Terima</button>` : ''}
+              ${(isPending || isProcess) ? `<button type="button" class="btn-reject" data-action="rejected" data-id="${escapeAttr(trx.id)}">❌ Tolak</button>` : ''}
+              ${isAccepted ? `<button type="button" class="btn-done" data-action="done" data-id="${escapeAttr(trx.id)}">🏁 Selesai</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    adminList.addEventListener('click', function (e) {
+      const preview = e.target.closest('.preview-img');
+      if (preview) {
+        openModal(preview.dataset.src);
+        return;
+      }
+
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+
+      const { id, action } = btn.dataset;
+      const list = loadTransactions();
+      const target = list.find(t => t.id === id);
+      if (!target) return;
+
+      target.status = action;
+      if (saveTransactions(list)) renderAdmin();
+    });
+
+    // ===== ADMIN AUTH =====
+    toggleAdmin.addEventListener('click', () => {
+      if (isAdminLoggedIn) {
+        adminPanel.style.display = adminPanel.style.display === 'block' ? 'none' : 'block';
+        return;
+      }
+      adminLoginBox.style.display = adminLoginBox.style.display === 'block' ? 'none' : 'block';
+      adminPassword.focus();
+    });
+
+    loginAdminBtn.addEventListener('click', () => {
+      if (adminPassword.value === ADMIN_PASSWORD) {
+        isAdminLoggedIn = true;
+        loginError.style.display = 'none';
+        adminLoginBox.style.display = 'none';
+        adminPanel.style.display = 'block';
+        adminPassword.value = '';
+        toggleAdmin.textContent = '📋 Panel Admin';
+        renderAdmin();
+      } else {
+        loginError.style.display = 'block';
+      }
+    });
+
+    adminPassword.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') loginAdminBtn.click();
+    });
+
+    logoutAdminBtn.addEventListener('click', () => {
+      isAdminLoggedIn = false;
+      adminPanel.style.display = 'none';
+      toggleAdmin.textContent = '🔐 Login Admin';
+    });
+
+    clearAllBtn.addEventListener('click', () => {
+      if (!confirm('Hapus semua data transaksi?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      renderAdmin();
+    });
+
+    loadQrisConfig();
+  </script>
+</body>
+</html>
